@@ -1,0 +1,26 @@
+[
+  {
+    "timestamp": "2025-07-16T10:01:00Z",
+    "pulse": 72,
+    "gaze": "stable",
+    "tone": "neutral"
+  },
+  {
+    "timestamp": "2025-07-16T10:01:03Z",
+    "pulse": 76,
+    "gaze": "focused",
+    "tone": "neutral"
+  },
+  {
+    "timestamp": "2025-07-16T10:01:06Z",
+    "pulse": 82,
+    "gaze": "erratic",
+    "tone": "anxious"
+  },
+  {
+    "timestamp": "2025-07-16T10:01:09Z",
+    "pulse": 90,
+    "gaze": "blurred",
+    "tone": "distracted"
+  }
+]
