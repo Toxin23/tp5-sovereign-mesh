@@ -84,7 +84,17 @@ const CountdownTimer = ({ seconds, onComplete }) => {
   }, [remaining]);
 
   return <p>⏳ Recovery in {remaining}s…</p>;
+
 };
+
+const triggerOrb = async () => {
+  const res = await fetch("http://localhost:8000/create-orb");
+  const data = await res.json();
+  setOutput(data.result + "\n🟣 Trust Orb created.");
+};
+
+<button onClick={triggerOrb}>🟣 Mint Orb</button>
+
 
 const [showCountdown, setShowCountdown] = useState(false);
 
