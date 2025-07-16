@@ -1,0 +1,14 @@
+[
+  {
+    "timestamp": "2025-07-16T13:15:22Z",
+    "message": "🧠 Optimization Suggestion: reduce node load due to high pulse"
+  },
+  {
+    "timestamp": "2025-07-16T13:17:41Z",
+    "message": "🚨 Drift Score Violation detected: 41.2%"
+  },
+  {
+    "timestamp": "2025-07-16T13:18:03Z",
+    "message": "🧮 Governance Verdict: Override Required"
+  }
+]
