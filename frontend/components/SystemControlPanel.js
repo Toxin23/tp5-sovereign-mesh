@@ -64,6 +64,12 @@ useEffect(() => {
 
 setTimeout(() => fetch("http://localhost:8000/recover"), 10000);
 
+@app.get("/recover")
+def run_recovery():
+    output = subprocess.check_output(["python", "apm_kernel/recovery_protocol.py"])
+    return {"result": output.decode()}
+
+
 
 export default SystemControlPanel;
 
