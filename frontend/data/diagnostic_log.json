@@ -1,0 +1,4 @@
+[]
+git add frontend/data/diagnostic_log.json
+git commit -m "Add default diagnostic_log.json for CI integrity"
+git push
