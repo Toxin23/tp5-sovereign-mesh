@@ -31,6 +31,8 @@ jobs:
   
       - name: Validate AI modules
         run: |
+        
+          python backend/ai/mesh_optimizer.py || echo "❌ mesh_optimizer failed"
           python backend/ai/mesh_optimizer.py
           python backend/ai/guardianNode.py
           python backend/ai/governance_ai.py
