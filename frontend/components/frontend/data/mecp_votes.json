@@ -1,0 +1,5 @@
+[
+  { "node": 1, "verdict": "Stable Persona" },
+  { "node": 2, "verdict": "Benign Drift" },
+  { "node": 3, "verdict": "Override Required" }
+]
