@@ -35,3 +35,15 @@ except FileNotFoundError:
     print("⚠️ No biometric signal file found — skipping optimizer logic.")
     exit(0)
 
+import os
+
+path = "frontend/data/diagnostic_log.json"
+if not os.path.exists(path):
+    print("⚠️ diagnostic_log.json not found — creating stub.")
+    with open(path, "w") as f:
+        json.dump([], f)
+
+# Now load safely
+with open(path, "r") as f:
+    log = json.load(f)
+
