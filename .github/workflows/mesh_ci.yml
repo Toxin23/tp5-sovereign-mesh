@@ -23,7 +23,10 @@ jobs:
         
       - name: Run mesh integrity scan
         run: python backend/utils/mesh_integrity_agent.py        
-      
+
+      - name: Launch override recovery preflight
+        run: python backend/ai/recovery_protocol.py
+
   
       - name: Validate AI modules
         run: |
