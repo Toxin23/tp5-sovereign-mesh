@@ -60,11 +60,13 @@ with open(target, "r") as f:
 
 patched_lines = []
 fallback_block = '''
+
 try:
     with open("frontend/data/diagnostic_log.json", "r") as f:
         logs = json.load(f)
-except (json.JSONDecodeError, FileNotFoundError):
+except (json.JSONDecodeError, FileNotFoundError, ValueError):
     logs = []
+
 '''
 
 for i, line in enumerate(lines):
