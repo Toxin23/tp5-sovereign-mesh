@@ -22,4 +22,19 @@ def run_governance():
 def generate_orb():
     output = subprocess.check_output(["python", "apm_kernel/generate_orb.py"])
     return {"result": output.decode()}
+from datetime import datetime, timedelta
+
+last_override = None
+
+@app.get("/verdict")
+def run_verdict():
+    global last_override
+    now = datetime.utcnow()
+
+    if last_override and now - last_override < timedelta(seconds=30):
+        return {"result": "❌ Override blocked: cooldown active"}
+
+    last_override = now
+    output = subprocess.check_output(["python", "ai/governance_ai.py"])
+    return {"result": output.decode()}
 
