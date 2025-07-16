@@ -1,0 +1,7 @@
+[
+  { "node": 1, "verdict": "Stable Persona", "token": "TP5_Operator" },
+  { "node": 2, "verdict": "Override Required", "token": "TP5_Operator" }
+]
+from trust_token_enforcer import validate_access
+
+valid_votes = [v for v in votes if validate_access(v["token"], "vote-cast")]
