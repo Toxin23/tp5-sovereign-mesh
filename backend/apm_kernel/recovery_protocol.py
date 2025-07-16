@@ -4,7 +4,6 @@ from datetime import datetime
 with open("frontend/data/persona_export.json") as f:
     persona = json.load(f)
 
-# Simulated telemetry reactivation
 restored_state = {
     "timestamp": datetime.utcnow().isoformat(),
     "status": "Reintegration Complete",
@@ -24,3 +23,4 @@ with open("frontend/data/diagnostic_log.json", "w") as f:
     json.dump(log, f, indent=2)
 
 print("✅ Recovery protocol executed.")
+
