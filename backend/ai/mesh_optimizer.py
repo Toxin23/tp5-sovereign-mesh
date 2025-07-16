@@ -27,3 +27,11 @@ logs.append({
 
 with open("frontend/data/diagnostic_log.json", "w") as f:
     json.dump(logs, f, indent=2)
+
+try:
+    with open("frontend/data/biometric_signals.json") as f:
+        signals = json.load(f)
+except FileNotFoundError:
+    print("⚠️ No biometric signal file found — skipping optimizer logic.")
+    exit(0)
+
