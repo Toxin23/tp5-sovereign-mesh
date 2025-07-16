@@ -17,3 +17,9 @@ def run_guardian():
 def run_governance():
     output = subprocess.check_output(["python", "ai/governance_ai.py"])
     return {"result": output.decode()}
+
+@app.get("/create-orb")
+def generate_orb():
+    output = subprocess.check_output(["python", "apm_kernel/generate_orb.py"])
+    return {"result": output.decode()}
+
