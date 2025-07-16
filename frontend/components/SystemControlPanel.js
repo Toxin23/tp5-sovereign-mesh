@@ -62,5 +62,8 @@ useEffect(() => {
   }
 }, [verdict]);
 
+setTimeout(() => fetch("http://localhost:8000/recover"), 10000);
+
+
 export default SystemControlPanel;
 
