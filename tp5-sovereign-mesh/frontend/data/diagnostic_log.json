@@ -12,3 +12,15 @@
     "message": "🧮 Governance Verdict: Override Required"
   }
 ]
+
+with open("frontend/data/diagnostic_log.json", "r") as f:
+    logs = json.load(f)
+
+logs.append({
+    "timestamp": datetime.utcnow().isoformat(),
+    "message": "📁 Persona export triggered by override verdict"
+})
+
+with open("frontend/data/diagnostic_log.json", "w") as f:
+    json.dump(logs, f, indent=2)
+
