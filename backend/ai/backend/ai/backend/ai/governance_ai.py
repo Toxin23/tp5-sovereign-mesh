@@ -15,3 +15,17 @@ with open('frontend/data/override_events.json') as f1, open('frontend/data/biome
     telemetry = json.load(f2)
 
 print(f"🧮 Governance Verdict: {calculate_verdict(events, telemetry)}")
+
+from datetime import datetime
+
+with open("frontend/data/diagnostic_log.json", "r") as f:
+    logs = json.load(f)
+
+logs.append({
+    "timestamp": datetime.utcnow().isoformat(),
+    "message": f"🧮 Governance Verdict: {calculate_verdict(events, telemetry)}"
+})
+
+with open("frontend/data/diagnostic_log.json", "w") as f:
+    json.dump(logs, f, indent=2)
+
