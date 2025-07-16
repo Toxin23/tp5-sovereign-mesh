@@ -1,0 +1,14 @@
+[
+  {
+    "timestamp": "2025-07-16T14:22:00Z",
+    "pulse": 81,
+    "tone": "focused",
+    "gaze": "calibrated"
+  },
+  {
+    "timestamp": "2025-07-16T14:23:00Z",
+    "pulse": 88,
+    "tone": "tense",
+    "gaze": "locked"
+  }
+]
