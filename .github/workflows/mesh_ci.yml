@@ -25,7 +25,8 @@ jobs:
         run: python backend/utils/mesh_integrity_agent.py        
 
       - name: Launch override recovery preflight
-        run: backend/apm_kernel/backend/override_logic/recovery_protocol.py
+        run: run: backend/ai/backend/ai/recovery_protocol.py
+
 
   
       - name: Validate AI modules
