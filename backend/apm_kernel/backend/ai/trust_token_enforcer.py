@@ -16,3 +16,4 @@ if not validate_access("TP5_Operator", "optimizer-call"):
     print("❌ Access Denied: Missing 'optimizer-call' scope")
 else:
     print("✅ Access Granted")
+
