@@ -43,6 +43,9 @@ if not os.path.exists(path):
     with open(path, "w") as f:
         json.dump([], f)
 
+logs = json.load(f)  # Assumes the file is a single valid JSON object
+
+
 # Now load safely
 with open(path, "r") as f:
     log = json.load(f)
