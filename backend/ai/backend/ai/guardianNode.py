@@ -27,4 +27,10 @@ for alert in violations:
 with open("frontend/data/diagnostic_log.json", "w") as f:
     json.dump(history, f, indent=2)
 
+    with open("backend/config/trust_token.json") as f:
+    tokens = json.load(f)
+
+if "telemetry-read" not in tokens["TP5_Operator"]["scopes"]:
+    print("❌ Access denied: telemetry-read not granted")
+
     print(alert)
