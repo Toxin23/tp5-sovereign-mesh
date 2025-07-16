@@ -1,18 +1,15 @@
-import React, { useEffect, useState, useContext, useMemo } from 'react';
-import { TelemetryContext } from '../context/TelemetryContext';
-import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from 'recharts';
+import { useEffect, useState } from 'react';
 
 const TelemetryGraph = () => {
-  const { metrics, toggles } = useContext(TelemetryContext);
   const [graphData, setGraphData] = useState([]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      fetch('/data/biometric_signals.json')
-        .then(res => res.json())
-        .then(data => setGraphData(data));
-    }, 3000);
-    return () => clearInterval(interval);
+    const ws = new WebSocket('ws://localhost:8080');
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      setGraphData(data);
+    };
+    return () => ws.close();
   }, []);
 
   const latestPulse = useMemo(() => graphData.at(-1)?.pulse || 0, [graphData]);
