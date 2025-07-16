@@ -13,4 +13,18 @@ with open('frontend/data/override_events.json') as f:
     logs = json.load(f)
 
 for alert in check_violations(logs):
+    from datetime import datetime
+
+with open("frontend/data/diagnostic_log.json", "r") as f:
+    history = json.load(f)
+
+for alert in violations:
+    history.append({
+        "timestamp": datetime.utcnow().isoformat(),
+        "message": alert
+    })
+
+with open("frontend/data/diagnostic_log.json", "w") as f:
+    json.dump(history, f, indent=2)
+
     print(alert)
