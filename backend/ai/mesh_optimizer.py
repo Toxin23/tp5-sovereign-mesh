@@ -43,7 +43,12 @@ if not os.path.exists(path):
     with open(path, "w") as f:
         json.dump([], f)
 
-logs = json.load(f)  # Assumes the file is a single valid JSON object
+try:
+    with open("frontend/data/diagnostic_log.json", "r") as f:
+        logs = json.load(f)
+except (json.JSONDecodeError, FileNotFoundError, ValueError):
+    logs = []
+
 
 with open("frontend/data/diagnostic_log.json", "r") as f:
     try:
