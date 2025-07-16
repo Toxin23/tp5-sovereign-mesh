@@ -45,6 +45,13 @@ if not os.path.exists(path):
 
 logs = json.load(f)  # Assumes the file is a single valid JSON object
 
+with open("frontend/data/diagnostic_log.json", "r") as f:
+    try:
+        logs = json.load(f)
+        assert isinstance(logs, list)
+    except (json.JSONDecodeError, AssertionError):
+        logs = []
+
 
 # Now load safely
 with open(path, "r") as f:
