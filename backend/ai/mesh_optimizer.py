@@ -83,6 +83,10 @@ print("✅ mesh_optimizer.py auto-patched for startup safety.")
 
 
 # Now load safely
-with open(path, "r") as f:
-    log = json.load(f)
+try:
+    with open("frontend/data/diagnostic_log.json", "r") as f:
+        logs = json.load(f)
+except (json.JSONDecodeError, FileNotFoundError, ValueError):
+    logs = []
+
 
