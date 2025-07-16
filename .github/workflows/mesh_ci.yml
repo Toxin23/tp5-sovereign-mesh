@@ -17,7 +17,10 @@ jobs:
         uses: actions/setup-python@v4
         with:
           python-version: '3.11'
-
+          
+      - name: Run auto patch
+        run: python backend/utils/mesh_auto_patch.py
+  
       - name: Validate AI modules
         run: |
           python backend/ai/mesh_optimizer.py
