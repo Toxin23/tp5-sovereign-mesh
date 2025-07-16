@@ -69,6 +69,42 @@ def run_recovery():
     output = subprocess.check_output(["python", "apm_kernel/recovery_protocol.py"])
     return {"result": output.decode()}
 
+import React, { useState, useEffect } from 'react';
+
+const CountdownTimer = ({ seconds, onComplete }) => {
+  const [remaining, setRemaining] = useState(seconds);
+
+  useEffect(() => {
+    if (remaining === 0) {
+      onComplete();
+      return;
+    }
+    const timer = setTimeout(() => setRemaining(remaining - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [remaining]);
+
+  return <p>⏳ Recovery in {remaining}s…</p>;
+};
+
+const [showCountdown, setShowCountdown] = useState(false);
+
+useEffect(() => {
+  if (verdict.includes("Override")) {
+    setOutput(prev => prev + "\n🔁 Toggling off telemetry module...");
+    fetch("/export");
+    setOutput(prev => prev + "\n📁 Persona export initiated.");
+
+    setShowCountdown(true);
+  }
+}, [verdict]);
+
+{showCountdown && (
+  <CountdownTimer seconds={10} onComplete={() => {
+    fetch("/recover");
+    setOutput(prev => prev + "\n✅ Recovery protocol triggered.");
+    setShowCountdown(false);
+  }} />
+)}
 
 
 export default SystemControlPanel;
