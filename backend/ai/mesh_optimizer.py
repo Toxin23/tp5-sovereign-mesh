@@ -14,3 +14,16 @@ with open('frontend/data/biometric_signals.json') as f:
 
 suggestion = suggest_optimizations(data)
 print(f"🧠 Optimization Suggestion: {suggestion}")
+
+from datetime import datetime
+
+with open("frontend/data/diagnostic_log.json", "r") as f:
+    logs = json.load(f)
+
+logs.append({
+    "timestamp": datetime.utcnow().isoformat(),
+    "message": f"🧠 Optimization Suggestion: {suggestion}"
+})
+
+with open("frontend/data/diagnostic_log.json", "w") as f:
+    json.dump(logs, f, indent=2)
