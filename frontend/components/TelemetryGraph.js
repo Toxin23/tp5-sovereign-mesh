@@ -1,23 +1,21 @@
-import React, { useEffect, useState, useContext } from 'react';
-import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from 'recharts';
+import React, { useEffect, useState, useContext, useMemo } from 'react';
 import { TelemetryContext } from '../context/TelemetryContext';
+import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from 'recharts';
 
 const TelemetryGraph = () => {
   const { metrics, toggles } = useContext(TelemetryContext);
-
   const [graphData, setGraphData] = useState([]);
 
   useEffect(() => {
-    if (!toggles.telemetry) return;
-
     const interval = setInterval(() => {
       fetch('/data/biometric_signals.json')
         .then(res => res.json())
         .then(data => setGraphData(data));
     }, 3000);
-
     return () => clearInterval(interval);
-  }, [toggles.telemetry]);
+  }, []);
+
+  const latestPulse = useMemo(() => graphData.at(-1)?.pulse || 0, [graphData]);
 
   if (!toggles.telemetry || graphData.length === 0) return null;
 
@@ -33,6 +31,7 @@ const TelemetryGraph = () => {
           <Line type="monotone" dataKey="pulse" stroke="#8884d8" dot={false} />
         </LineChart>
       </ResponsiveContainer>
+      <p>🧠 Latest Pulse: <strong>{latestPulse} bpm</strong></p>
     </div>
   );
 };
