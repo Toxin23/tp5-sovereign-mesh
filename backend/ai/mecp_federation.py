@@ -17,5 +17,8 @@ log.append({
 
 with open("frontend/data/diagnostic_log.json", "w") as f:
     json.dump(log, f, indent=2)
+from trust_token_enforcer import validate_access
+
+valid_votes = [v for v in votes if validate_access(v["token"], "vote-cast")]
 
 print(f"🗳️ MECP Override Consensus: {consensus}")
