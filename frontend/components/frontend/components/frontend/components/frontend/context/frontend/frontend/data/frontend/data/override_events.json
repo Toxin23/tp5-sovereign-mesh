@@ -1,0 +1,18 @@
+[
+  {
+    "event": "Drift Score Exceeded",
+    "score": 41.2,
+    "action": "Vault Suspended",
+    "timestamp": "2025-07-16T10:02:00Z"
+  },
+  {
+    "event": "Node Isolation",
+    "node": "TP5_Node_21",
+    "timestamp": "2025-07-16T10:02:15Z"
+  },
+  {
+    "event": "Reintegration Countdown",
+    "duration": "08m 22s",
+    "timestamp": "2025-07-16T10:02:30Z"
+  }
+]
