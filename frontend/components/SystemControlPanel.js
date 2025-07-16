@@ -53,5 +53,14 @@ const SystemControlPanel = () => {
   );
 };
 
+useEffect(() => {
+  if (verdict.includes("Override")) {
+    setOutput(prev => prev + "\n🔁 Toggling off telemetry module...");
+    // Call toggle context handler here, e.g., toggles.telemetry = false;
+    fetch('/scripts/export_persona.py');  // Stub endpoint or file path
+    setOutput(prev => prev + "\n📁 Persona export initiated.");
+  }
+}, [verdict]);
+
 export default SystemControlPanel;
 
