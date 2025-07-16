@@ -51,6 +51,33 @@ with open("frontend/data/diagnostic_log.json", "r") as f:
         assert isinstance(logs, list)
     except (json.JSONDecodeError, AssertionError):
         logs = []
+import os
+
+target = "backend/ai/mesh_optimizer.py"
+
+with open(target, "r") as f:
+    lines = f.readlines()
+
+patched_lines = []
+fallback_block = '''
+try:
+    with open("frontend/data/diagnostic_log.json", "r") as f:
+        logs = json.load(f)
+except (json.JSONDecodeError, FileNotFoundError):
+    logs = []
+'''
+
+for i, line in enumerate(lines):
+    if 'logs = json.load(f)' in line:
+        print(f"🔧 Patching line {i+1} in mesh_optimizer.py")
+        patched_lines.append(fallback_block)
+    else:
+        patched_lines.append(line)
+
+with open(target, "w") as f:
+    f.writelines(patched_lines)
+
+print("✅ mesh_optimizer.py auto-patched for startup safety.")
 
 
 # Now load safely
