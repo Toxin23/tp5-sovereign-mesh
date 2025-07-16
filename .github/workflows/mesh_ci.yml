@@ -20,6 +20,10 @@ jobs:
           
       - name: Run auto patch
         run: python backend/utils/mesh_auto_patch.py
+        
+      - name: Run mesh integrity scan
+        run: python backend/utils/mesh_integrity_agent.py        
+      
   
       - name: Validate AI modules
         run: |
@@ -38,3 +42,10 @@ jobs:
         run: |
           bash scripts/visual_demo.sh
           bash scripts/trigger_override_demo.sh
+          
+
+
+       
+       
+
+
