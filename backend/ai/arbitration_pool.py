@@ -22,5 +22,6 @@ log.append({
 
 with open("frontend/data/diagnostic_log.json", "w") as f:
     json.dump(log, f, indent=2)
+verdicts = [v.get('verdict', 'Unknown') for v in votes if 'verdict' in v]
 
 print(f"⚖️ Arbitration score: {majority:.2f}")
