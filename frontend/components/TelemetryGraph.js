@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react';
 const TelemetryGraph = () => {
   const [graphData, setGraphData] = useState([]);
 
-  useEffect(() => {
-    const ws = new WebSocket('ws://localhost:8080');
-    ws.onmessage = (e) => {
-      const data = JSON.parse(e.data);
-      setGraphData(data);
-    };
-    return () => ws.close();
-  }, []);
+useEffect(() => {
+  const ws = new WebSocket('ws://localhost:8080');
+  ws.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+    setGraphData(data);
+  };
+  return () => ws.close();
+}, []);
 
   const latestPulse = useMemo(() => graphData.at(-1)?.pulse || 0, [graphData]);
 
