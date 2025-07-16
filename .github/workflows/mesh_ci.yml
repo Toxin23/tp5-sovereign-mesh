@@ -1,0 +1,37 @@
+name: TP5 Mesh Validator
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Validate AI modules
+        run: |
+          python backend/ai/mesh_optimizer.py
+          python backend/ai/guardianNode.py
+          python backend/ai/governance_ai.py
+          python backend/apm_kernel/export_persona.py
+          python backend/apm_kernel/recovery_protocol.py
+
+      - name: Ping FastAPI Routes
+        run: |
+          curl --fail http://localhost:8000/verdict || exit 1
+          curl --fail http://localhost:8000/export || exit 1
+
+      - name: Check Shell Scripts
+        run: |
+          bash scripts/visual_demo.sh
+          bash scripts/trigger_override_demo.sh
