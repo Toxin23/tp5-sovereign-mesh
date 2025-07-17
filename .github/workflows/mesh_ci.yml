@@ -12,17 +12,15 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+
       - name: Install dependencies
-        run: pip install -r requirements.txt
-        # If no requirements.txt, you can remove this step
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
       - name: Run mesh_optimizer
         run: python backend/ai/mesh_optimizer.py
-
-    with open(diag_log_path, "w") as f:
-        json.dump(logs, f, indent=2)
-
