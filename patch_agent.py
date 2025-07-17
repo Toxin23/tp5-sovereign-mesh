@@ -49,3 +49,5 @@ def propose_fixes(findings):
 
     return bool(auto_approved or needs_approval)
 
+    return bool(auto_approved or needs_approval)
+
