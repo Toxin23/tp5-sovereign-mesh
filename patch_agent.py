@@ -14,9 +14,11 @@ def propose_fixes(findings):
     print("🛠️ Suggested patches written to patch_queue.json")
     import os
 
+import os
+
 for item in findings:
     print(f"Suggestion: {item}")
-    # Auto-approve in CI, else prompt locally
+    # Auto-approve in CI, prompt locally
     if os.getenv("GITHUB_ACTIONS") == "true":
         decision = "y"
     else:
