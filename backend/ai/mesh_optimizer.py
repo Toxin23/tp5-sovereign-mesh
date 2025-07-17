@@ -53,7 +53,9 @@ if __name__ == "__main__":
 
     # Append suggestion to diagnostic log
     logs.append({
-        "timestamp": datetime.utcnow().isoformat(),
+        from datetime import datetime, timezone
+"timestamp": datetime.now(timezone.utc).isoformat()
+,
         "message": f"🧠 Optimization Suggestion: {suggestion}"
     })
 
