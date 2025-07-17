@@ -1,4 +1,7 @@
 import os, ast
+from integrity_scanner import scan_codebase
+from patch_agent import propose_fixes
+from override_gateway import emit_override
 
 def scan_codebase(path_root='backend'):
     findings = []
