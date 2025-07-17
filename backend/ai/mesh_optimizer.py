@@ -1,97 +1,62 @@
 import json
-
-def suggest_optimizations(telemetry):
-    pulse_avg = sum([m['pulse'] for m in telemetry]) / len(telemetry)
-    tones = [m['tone'] for m in telemetry]
-
-    if pulse_avg > 85 and 'anxious' in tones:
-        return {"action": "reduce node load", "reason": "High pulse under stress"}
-
-    return {"action": "system stable", "reason": "Pulse/tone normal"}
-
-with open('frontend/data/biometric_signals.json') as f:
-    data = json.load(f)
-
-suggestion = suggest_optimizations(data)
-print(f"🧠 Optimization Suggestion: {suggestion}")
-
+import os
 from datetime import datetime
 
-with open("frontend/data/diagnostic_log.json", "r") as f:
-    logs = json.load(f)
+TELEMETRY_PATH = 'frontend/data/biometric_signals.json'
+DIAG_LOG_PATH = 'frontend/data/diagnostic_log.json'
 
-logs.append({
-    "timestamp": datetime.utcnow().isoformat(),
-    "message": f"🧠 Optimization Suggestion: {suggestion}"
-})
-
-with open("frontend/data/diagnostic_log.json", "w") as f:
-    json.dump(logs, f, indent=2)
-
-try:
-    with open("frontend/data/biometric_signals.json") as f:
-        signals = json.load(f)
-except FileNotFoundError:
-    print("⚠️ No biometric signal file found — skipping optimizer logic.")
-    exit(0)
-
-import os
-
-path = "frontend/data/diagnostic_log.json"
-if not os.path.exists(path):
-    print("⚠️ diagnostic_log.json not found — creating stub.")
-    with open(path, "w") as f:
-        json.dump([], f)
-
-try:
-    with open("frontend/data/diagnostic_log.json", "r") as f:
-        logs = json.load(f)
-except (json.JSONDecodeError, FileNotFoundError, ValueError):
-    logs = []
-
-
-with open("frontend/data/diagnostic_log.json", "r") as f:
+def patch_path(path, default_content=None):
+    """Create or patch the given path with default content if missing or corrupted."""
+    if not os.path.exists(os.path.dirname(path)):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+    if not os.path.exists(path):
+        print(f"⚠️ {path} not found — creating stub.")
+        with open(path, "w") as f:
+            json.dump(default_content if default_content is not None else [], f)
+        return default_content if default_content is not None else []
+    # Try loading, patch if corrupted
     try:
-        logs = json.load(f)
-        assert isinstance(logs, list)
-    except (json.JSONDecodeError, AssertionError):
-        logs = []
-import os
+        with open(path, "r") as f:
+            content = json.load(f)
+        return content
+    except (json.JSONDecodeError, AssertionError, ValueError):
+        print(f"⚠️ {path} corrupted — resetting.")
+        with open(path, "w") as f:
+            json.dump(default_content if default_content is not None else [], f)
+        return default_content if default_content is not None else []
 
-target = "backend/ai/mesh_optimizer.py"
+def suggest_optimizations(telemetry):
+    if not telemetry:
+        return {"action": "no data", "reason": "No telemetry provided"}
+    pulse_avg = sum([m.get('pulse', 0) for m in telemetry]) / max(len(telemetry), 1)
+    tones = [m.get('tone', '') for m in telemetry]
+    if pulse_avg > 85 and 'anxious' in tones:
+        return {"action": "reduce node load", "reason": "High pulse under stress"}
+    return {"action": "system stable", "reason": "Pulse/tone normal"}
 
-with open(target, "r") as f:
-    lines = f.readlines()
+if __name__ == "__main__":
+    # Patch or load telemetry data
+    telemetry = patch_path(TELEMETRY_PATH, default_content=[])
+    if not telemetry:
+        print("⚠️ No biometric signal data found — skipping optimizer logic.")
+        exit(0)
 
-patched_lines = []
-fallback_block = '''
+    # Suggest optimization
+    suggestion = suggest_optimizations(telemetry)
+    print(f"🧠 Optimization Suggestion: {suggestion}")
 
-try:
-    with open("frontend/data/diagnostic_log.json", "r") as f:
-        logs = json.load(f)
-except (json.JSONDecodeError, FileNotFoundError, ValueError):
-    logs = []
+    # Patch or load diagnostic log
+    logs = patch_path(DIAG_LOG_PATH, default_content=[])
 
-'''
+    # Append suggestion to diagnostic log
+    logs.append({
+        "timestamp": datetime.utcnow().isoformat(),
+        "message": f"🧠 Optimization Suggestion: {suggestion}"
+    })
 
-for i, line in enumerate(lines):
-    if 'logs = json.load(f)' in line:
-        print(f"🔧 Patching line {i+1} in mesh_optimizer.py")
-        patched_lines.append(fallback_block)
-    else:
-        patched_lines.append(line)
-
-with open(target, "w") as f:
-    f.writelines(patched_lines)
-
-print("✅ mesh_optimizer.py auto-patched for startup safety.")
-
-
-# Now load safely
-try:
-    with open("frontend/data/diagnostic_log.json", "r") as f:
-        logs = json.load(f)
-except (json.JSONDecodeError, FileNotFoundError, ValueError):
-    logs = []
-
-
+    # Attempt to save log, with robust error handling
+    try:
+        with open(DIAG_LOG_PATH, "w") as f:
+            json.dump(logs, f, indent=2)
+    except Exception as e:
+        print(f"❌ Failed to write diagnostic log: {e}")
