@@ -1,3 +1,4 @@
+from frontend.data.diagnostic_log import load_diagnostics
 try:
     from generate_orb import scan_exec_usage
 except ModuleNotFoundError:
