@@ -1,78 +1,46 @@
-name: TP5 Mesh Validator
+import json
+from datetime import datetime
+import os
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+def suggest_optimizations(telemetry):
+    pulse_avg = sum([m['pulse'] for m in telemetry]) / len(telemetry)
+    tones = [m['tone'] for m in telemetry]
+    if pulse_avg > 85 and 'anxious' in tones:
+        return {"action": "reduce node load", "reason": "High pulse under stress"}
+    return {"action": "system stable", "reason": "Pulse/tone normal"}
 
-jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v3
+if __name__ == "__main__":
+    # Load telemetry data
+    try:
+        with open('frontend/data/biometric_signals.json') as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        print("⚠️ No biometric signal file found — skipping optimizer logic.")
+        exit(0)
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
-          
-      - name: Run auto patch
-        run: python backend/utils/mesh_auto_patch.py
-      - name: Set up Python
-  uses: actions/setup-python@v4
-  with:
-    python-version: '3.x'
+    suggestion = suggest_optimizations(data)
+    print(f"🧠 Optimization Suggestion: {suggestion}")
 
-      - name: Install black
-       run: pip install black
+    # Append suggestion to diagnostic log
+    diag_log_path = "frontend/data/diagnostic_log.json"
+    if not os.path.exists(diag_log_path):
+        print("⚠️ diagnostic_log.json not found — creating stub.")
+        with open(diag_log_path, "w") as f:
+            json.dump([], f)
 
-- name: Run black and auto-fix code style
-  run: black .
+    try:
+        with open(diag_log_path, "r") as f:
+            logs = json.load(f)
+            assert isinstance(logs, list)
+    except (json.JSONDecodeError, FileNotFoundError, AssertionError, ValueError):
+        logs = []
 
-- name: Commit and push if code was reformatted
-  run: |
-    git config --global user.name 'github-actions[bot]'
-    git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-    if ! git diff --exit-code; then
-      git add .
-      git commit -m "chore: auto-format Python files with black"
-      git push
-    fi
-  env:
-    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  
-    
-      - name: Run mesh integrity scan
-        run: python backend/utils/mesh_integrity_agent.py        
+    logs.append({
+        "timestamp": datetime.utcnow().isoformat(),
+        "message": f"🧠 Optimization Suggestion: {suggestion}"
+    })
 
-      - name: Launch override recovery preflight
-        run: python backend/ai/recovery_protocol.py
-
-
-  
-      - name: Validate AI modules
-        run: |
-          python backend/ai/mesh_optimizer.py || echo "❌ mesh_optimizer failed"
-          python backend/ai/mesh_optimizer.py
-          python backend/ai/guardianNode.py
-          python backend/ai/governance_ai.py
-          python backend/apm_kernel/export_persona.py
-          python backend/apm_kernel/recovery_protocol.py
-
-      - name: Ping FastAPI Routes
-        run: |
-          curl --fail http://localhost:8000/verdict || exit 1
-          curl --fail http://localhost:8000/export || exit 1
-
-      - name: Check Shell Scripts
-        run: |
-          bash scripts/visual_demo.sh
-          bash scripts/trigger_override_demo.sh
-          
-
-
-       
-       
+    with open(diag_log_path, "w") as f:
+        json.dump(logs, f, indent=2)
 
 
