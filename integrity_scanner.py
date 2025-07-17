@@ -16,7 +16,7 @@ def scan_codebase(path_root='backend'):
                         if isinstance(node, ast.Try):
                             findings.append(f"Try block found in {file} — validate fallback logic")
                         if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'exec':
-    findings.append(f"Use of exec() detected in {file} — possible security risk")
+                           findings.append(f"Use of exec() detected in {file} — possible security risk")
 
                             findings.append(f"Exec usage in {file} — potential security risk")
                 except Exception as e:
