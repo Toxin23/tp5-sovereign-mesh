@@ -9,5 +9,5 @@ def scan_exec_usage(file_path):
         if isinstance(node, ast.Call):
             func_name = getattr(node.func, 'id', '')
             if func_name == 'exec':
-                findings.append(f"Use of exec() detected in {file_path} — security risk")
+                findings.append(f"Use of exec() detected in {file_path} — deprecated pattern")
     return findings
