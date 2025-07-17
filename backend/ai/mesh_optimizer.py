@@ -1,4 +1,5 @@
 from frontend.data.diagnostic_log import load_diagnostics
+
 diagnostics = load_diagnostics()
 
 try:
