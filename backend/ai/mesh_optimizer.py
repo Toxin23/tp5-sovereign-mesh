@@ -1,6 +1,9 @@
 import json
 import os
 from datetime import datetime
+from integrity_scanner import scan_codebase
+from patch_agent import propose_fixes
+from override_gateway import emit_override
 
 TELEMETRY_PATH = 'frontend/data/biometric_signals.json'
 DIAG_LOG_PATH = 'frontend/data/diagnostic_log.json'
@@ -60,3 +63,17 @@ if __name__ == "__main__":
             json.dump(logs, f, indent=2)
     except Exception as e:
         print(f"❌ Failed to write diagnostic log: {e}")
+
+# 🔍 Run integrity scanner and propose fixes
+findings = scan_codebase()
+approved = propose_fixes(findings)
+
+# 🚨 Emit override if stress condition detected
+if suggestion.get("action") == "reduce node load":
+    emit_override(suggestion["reason"])
+
+if approved:
+    print("🛠️ Approved patch fixes applied.")
+else:
+    print("🔒 No patches applied — awaiting override or quorum.")
+
