@@ -23,11 +23,10 @@ def propose_fixes(findings):
 
     with open(PATCH_QUEUE_PATH, 'w') as f:
         json.dump(findings, f, indent=2)
-
     print("🛠️ Suggested patches saved to patch_queue.json")
 
     if is_ci_env():
-        print("🔒 Running in CI — defaulting to auto-approve for low-level fixes.")
+        print("🔒 CI detected — skipping interactive approval.")
         for item in findings:
             if classify_suggestion(item) == "auto_approve":
                 auto_approved.append(item)
@@ -40,8 +39,13 @@ def propose_fixes(findings):
             auto_approved.append(item)
             print("✅ Auto-approved: low-level adjustment.")
         else:
-            decision = input("Requires approval for major change. Approve? [y/N]: ").strip().lower()
+            try:
+                decision = input("Requires approval for major change. Approve? [y/N]: ").strip().lower()
+            except EOFError:
+                print("⚠️ Shell non-interactive — skipping prompt.")
+                decision = 'n'
             if decision == 'y':
                 needs_approval.append(item)
 
     return bool(auto_approved or needs_approval)
+
