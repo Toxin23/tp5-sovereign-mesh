@@ -11,3 +11,4 @@ def scan_exec_usage(file_path):
             if func_name == 'exec':
                 findings.append(f"Use of exec() detected in {file_path} — deprecated pattern")
     return findings
+
