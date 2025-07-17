@@ -1,0 +1,71 @@
+{
+  "module_name": "copilot_module",
+  "description": "Reflex AI agent for autonomous diagnostics, patch generation, override emission, and mesh intelligence enhancement.",
+  "version": "1.1.0",
+  "capabilities": {
+    "telemetry_analysis": true,
+    "code_integrity_scanning": true,
+    "patch_suggestion_engine": true,
+    "quorum_safe_autofix": true,
+    "override_packet_emission": true,
+    "persona_state_logging": true,
+    "manifest_evolution": true,
+    "readme_sync": true,
+    "mesh_alignment_validator": true
+  },
+  "dependencies": [
+    "mesh_optimizer.py",
+    "integrity_scanner.py",
+    "patch_agent.py",
+    "override_gateway.py"
+  ],
+  "governance_policy": {
+    "auto_approve": [
+      "low-level logic fixes",
+      "syntax corrections",
+      "fallback loop stabilization",
+      "telemetry label cleanup",
+      "readme reflections"
+    ],
+    "require_approval": [
+      "module addition",
+      "module deletion",
+      "persona schema shift",
+      "security sensitivity tags",
+      "entropic trust threshold updates"
+    ]
+  },
+  "override_conditions": {
+    "biometric_trigger": "pulse > 85 AND tone IN ['anxious', 'distracted']",
+    "signal_source": "telemetry_stack",
+    "scope": ["local_node", "arbitration_pool", "vault_engine"],
+    "action": "emit + log to override_packets.json"
+  },
+  "persona_behavior": {
+    "log_scope": "frontend/data/persona_signature.json",
+    "snapshot_frequency": "on override OR patch cycle",
+    "include_quorum_reasoning": true
+  },
+  "audit": {
+    "logs_path": "frontend/data/diagnostic_log.json",
+    "queue_path": "backend/ai/patch_queue.json",
+    "override_path": "frontend/data/override_packets.json",
+    "persona_signature_path": "frontend/data/persona_signature.json"
+  },
+  "authorized_actions": {
+    "suggest_fix": true,
+    "apply_patch": "contextual",
+    "emit_override": true,
+    "update_manifest": true,
+    "regenerate_readme": true,
+    "sync persona logs": true
+  },
+  "tags": [
+    "governance-ai",
+    "self-healing-mesh",
+    "reflex-arbitration",
+    "persona-tracing",
+    "sovereign-trust-layer",
+    "copilot-reflex"
+  ]
+}
