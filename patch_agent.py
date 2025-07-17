@@ -37,17 +37,14 @@ def propose_fixes(findings):
         print(f"Suggestion: {item}")
         if category == "auto_approve":
             auto_approved.append(item)
-            print("✅ Auto-approved: low-level adjustment.")
+            print("✅ Auto-approved.")
         else:
             try:
-                decision = input("Requires approval for major change. Approve? [y/N]: ").strip().lower()
+                decision = input("Approve fix? [y/N]: ").strip().lower()
             except EOFError:
-                print("⚠️ Shell non-interactive — skipping prompt.")
+                print("⚠️ Non-interactive shell detected — defaulting to 'no'.")
                 decision = 'n'
             if decision == 'y':
                 needs_approval.append(item)
 
     return bool(auto_approved or needs_approval)
-
-    return bool(auto_approved or needs_approval)
-
