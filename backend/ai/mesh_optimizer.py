@@ -1,3 +1,11 @@
+try:
+    from generate_orb import scan_exec_usage
+except ModuleNotFoundError:
+    print("⚠️ Module generate_orb not found — attempting auto-fix...")
+    import subprocess
+    subprocess.run(["python", "scripts/verify_module_location.py"])
+    from generate_orb import scan_exec_usage  # Retry import
+
 from patch_agent import propose_fixes
 from generate_orb import scan_exec_usage
 from frontend.data.diagnostic_log import load_diagnostics
