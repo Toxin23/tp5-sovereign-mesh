@@ -1,29 +1,29 @@
-import json
+import json, os
 
 PATCH_QUEUE_PATH = 'backend/ai/patch_queue.json'
+
+def is_ci_env():
+    return os.getenv("CI") == "true"
 
 def propose_fixes(findings):
     approved = []
     if not findings:
-        print("✅ No patch suggestions needed.")
+        print("✅ No fixes needed.")
         return False
 
     with open(PATCH_QUEUE_PATH, 'w') as f:
         json.dump(findings, f, indent=2)
 
-    print("🛠️ Suggested patches written to patch_queue.json")
-    import os
+    print("🛠️ Suggested patches saved to patch_queue.json")
 
-import os
+    if is_ci_env():
+        print("🔒 Running in CI — skipping interactive approval.")
+        return False
 
-for item in findings:
-    print(f"Suggestion: {item}")
-    # Auto-approve in CI, prompt locally
-    if os.getenv("GITHUB_ACTIONS") == "true":
-        decision = "y"
-    else:
+    for item in findings:
+        print(f"Suggestion: {item}")
         decision = input("Approve fix? [y/N]: ").strip().lower()
-    if decision == 'y':
-        approved.append(item)
+        if decision == 'y':
+            approved.append(item)
 
     return bool(approved)
