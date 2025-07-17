@@ -20,7 +20,29 @@ jobs:
           
       - name: Run auto patch
         run: python backend/utils/mesh_auto_patch.py
-        
+      - name: Set up Python
+  uses: actions/setup-python@v4
+  with:
+    python-version: '3.x'
+
+      - name: Install black
+       run: pip install black
+
+- name: Run black and auto-fix code style
+  run: black .
+
+- name: Commit and push if code was reformatted
+  run: |
+    git config --global user.name 'github-actions[bot]'
+    git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+    if ! git diff --exit-code; then
+      git add .
+      git commit -m "chore: auto-format Python files with black"
+      git push
+    fi
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  
+    
       - name: Run mesh integrity scan
         run: python backend/utils/mesh_integrity_agent.py        
 
