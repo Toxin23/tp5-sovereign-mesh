@@ -1,40 +1,45 @@
-name: Telemetry Optimization Check
+import json
+from datetime import datetime
+import os
 
-on:
-  push:
-    paths:
-      - frontend/data/biometric_signals.json
-      - scripts/optimizer.py
+def suggest_optimizations(telemetry):
+    pulse_avg = sum([m['pulse'] for m in telemetry]) / len(telemetry)
+    tones = [m['tone'] for m in telemetry]
+    if pulse_avg > 85 and 'anxious' in tones:
+        return {"action": "reduce node load", "reason": "High pulse under stress"}
+    return {"action": "system stable", "reason": "Pulse/tone normal"}
 
-jobs:
-  run-optimizer:
-    runs-on: ubuntu-latest
+if __name__ == "__main__":
+    # Load telemetry data
+    try:
+        with open('frontend/data/biometric_signals.json') as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        print("⚠️ No biometric signal file found — skipping optimizer logic.")
+        exit(0)
 
-    steps:
-    - name: 📥 Checkout repo
-      uses: actions/checkout@v3
+    suggestion = suggest_optimizations(data)
+    print(f"🧠 Optimization Suggestion: {suggestion}")
 
-    - name: 🧠 Run Telemetry Optimizer
-      id: run_optimizer
-      run: |
-        echo "🧪 Starting TP5 Optimizer…"
-        python3 scripts/optimizer.py > output.log
-        echo "::set-output name=suggestion::$(tail -n 1 output.log)"
+    # Append suggestion to diagnostic log
+    diag_log_path = "frontend/data/diagnostic_log.json"
+    if not os.path.exists(diag_log_path):
+        print("⚠️ diagnostic_log.json not found — creating stub.")
+        with open(diag_log_path, "w") as f:
+            json.dump([], f)
 
-    - name: 🛎️ Escalate if Stress Condition Detected
-      if: contains(steps.run_optimizer.outputs.suggestion, 'reduce node load')
-      uses: peter-evans/create-issue-from-file@v4
-      with:
-        title: "⚠️ Telemetry Stress Trigger — Load Optimization Required"
-        content-filepath: output.log
-        labels: stress-escalation, override-trigger
-        assignees: toxin23
+    try:
+        with open(diag_log_path, "r") as f:
+            logs = json.load(f)
+            assert isinstance(logs, list)
+    except (json.JSONDecodeError, FileNotFoundError, AssertionError, ValueError):
+        logs = []
 
-    - name: 📤 Upload Diagnostic Log
-      uses: actions/upload-artifact@v3
-      with:
-        name: diagnostic-log
-        path: frontend/data/diagnostic_log.json
+    logs.append({
+        "timestamp": datetime.utcnow().isoformat(),
+        "message": f"🧠 Optimization Suggestion: {suggestion}"
+    })
 
-
+    with open(diag_log_path, "w") as f:
+        json.dump(logs, f, indent=2)
 
