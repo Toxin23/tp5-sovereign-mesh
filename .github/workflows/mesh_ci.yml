@@ -1,44 +1,27 @@
-import json
-from datetime import datetime
-import os
+name: Mesh CI
 
-def suggest_optimizations(telemetry):
-    pulse_avg = sum([m['pulse'] for m in telemetry]) / len(telemetry)
-    tones = [m['tone'] for m in telemetry]
-    if pulse_avg > 85 and 'anxious' in tones:
-        return {"action": "reduce node load", "reason": "High pulse under stress"}
-    return {"action": "system stable", "reason": "Pulse/tone normal"}
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
-if __name__ == "__main__":
-    # Load telemetry data
-    try:
-        with open('frontend/data/biometric_signals.json') as f:
-            data = json.load(f)
-    except FileNotFoundError:
-        print("⚠️ No biometric signal file found — skipping optimizer logic.")
-        exit(0)
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-    suggestion = suggest_optimizations(data)
-    print(f"🧠 Optimization Suggestion: {suggestion}")
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+        # If no requirements.txt, you can remove this step
 
-    # Append suggestion to diagnostic log
-    diag_log_path = "frontend/data/diagnostic_log.json"
-    if not os.path.exists(diag_log_path):
-        print("⚠️ diagnostic_log.json not found — creating stub.")
-        with open(diag_log_path, "w") as f:
-            json.dump([], f)
-
-    try:
-        with open(diag_log_path, "r") as f:
-            logs = json.load(f)
-            assert isinstance(logs, list)
-    except (json.JSONDecodeError, FileNotFoundError, AssertionError, ValueError):
-        logs = []
-
-    logs.append({
-        "timestamp": datetime.utcnow().isoformat(),
-        "message": f"🧠 Optimization Suggestion: {suggestion}"
-    })
+      - name: Run mesh_optimizer
+        run: python backend/ai/mesh_optimizer.py
 
     with open(diag_log_path, "w") as f:
         json.dump(logs, f, indent=2)
