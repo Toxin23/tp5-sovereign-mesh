@@ -1,24 +1,13 @@
-import json
-from datetime import datetime
+import ast
 
-# Load persona snapshot
-with open("frontend/data/persona_export.json") as f:
-    persona = json.load(f)
+def scan_exec_usage(file_path):
+    with open(file_path, 'r') as f:
+        tree = ast.parse(f.read(), filename=file_path)
 
-# Generate orb content
-orb = {
-    "timestamp": datetime.utcnow().isoformat(),
-    "pulse": persona["metrics"]["pulse"],
-    "tone": persona["metrics"]["tone"],
-    "gaze": persona["metrics"]["gaze"],
-    "tokens": persona["identity_tokens"],
-    "override_state": persona["state"],
-    "verdict_trace": "Override Required",
-    "entropy_tag": hash(str(persona)) % 9999999
-}
-
-# Save orb manifest
-with open("frontend/data/orb_manifest.json", "w") as f:
-    json.dump(orb, f, indent=2)
-
-print("🟣 Orb minted successfully.")
+    findings = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            func_name = getattr(node.func, 'id', '')
+            if func_name == 'exec':
+                findings.append(f"Use of exec() detected in {file_path} — security risk")
+    return findings
