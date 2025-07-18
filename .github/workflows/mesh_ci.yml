@@ -1,53 +1,34 @@
-name: run-mesh-optimizer
+import json, os
+from datetime import datetime
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+SOURCE = "telemetry_log.json"
+EMIT_PATH = "frontend/trust_mesh/trust_stream.json"
 
-jobs:
-  optimize:
-    runs-on: ubuntu-latest
+def transform_verdicts(verdicts):
+    return [
+        {
+            "layer": layer,
+            "status": status,
+            "timestamp": datetime.utcnow().isoformat() + "Z"
+        }
+        for layer, status in verdicts.items()
+    ]
 
-    steps:
-      - name: 🧾 Checkout Code
-        uses: actions/checkout@v3
+def emit_trust_stream():
+    if not os.path.exists(SOURCE):
+        print("⚠️ Telemetry log not found — skipping trust emission")
+        return
 
-      - name: 🐍 Setup Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: "3.10"
+    with open(SOURCE, "r") as f:
+        verdicts = json.load(f)
 
-      - name: ⚙️ Install Diagnostic Tools
-        run: |
-          pip install flake8 pipreqs autopep8
+    stream = transform_verdicts(verdicts)
 
-      - name: 🧹 Auto-Fix Python Linting
-        run: |
-          autopep8 --in-place --recursive . --aggressive --aggressive
+    os.makedirs(os.path.dirname(EMIT_PATH), exist_ok=True)
+    with open(EMIT_PATH, "w") as f:
+        json.dump(stream, f, indent=2)
 
-      - name: 🔍 Run Health Beacon
-        run: |
-          python scripts/health_beacon.py || echo "⚠️ Beacon flagged issues — not fatal"
+    print(f"📡 Trust mesh stream updated at {EMIT_PATH}")
 
-      - name: 🧠 Reflex Agent + Healing
-        run: |
-          python scripts/reflex_agent.py || echo "⚠️ Reflex fallback triggered"
-
-      - name: 📦 Install Dependencies
-        run: |
-          if [ ! -f requirements.txt ]; then
-            echo "⚠️ Missing requirements.txt — invoking emergency generation"
-            python scripts/generate_requirements_from_optimizer.py
-          fi
-          pip install -r requirements.txt || echo "⚠️ Pip install errors — investigate manually"
-
-      - name: 🚀 Launch Mesh Optimizer
-        run: |
-          if grep -q "frontend" requirements.txt; then
-            echo "⚠️ Skipping optimizer — unsafe dependency detected"
-          else
-            python backend/ai/mesh_optimizer.py
-          fi
-
+if __name__ == "__main__":
+    emit_trust_stream()
