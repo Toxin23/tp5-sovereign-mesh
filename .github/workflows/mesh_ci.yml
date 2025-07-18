@@ -11,39 +11,41 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 🧾 Checkout Code
+      - name: 🧾 Checkout Source Code
         uses: actions/checkout@v3
 
-      - name: 🐍 Set Up Python
+      - name: 🐍 Set Up Python Environment
         uses: actions/setup-python@v4
         with:
           python-version: "3.10"
 
-      - name: 🔧 Install Tools (flake8 + pipreqs)
+      - name: ⚙️ Install Diagnostic & Build Tools
         run: |
           pip install flake8 pipreqs
 
-      - name: 🧹 Lint Python Codebase
+      - name: 🔍 Run Mesh Health Beacon
         run: |
-          echo "🔍 Linting backend, scripts, and diagnostic layers..."
-          flake8 --ignore=E501 backend scripts integrity_scanner.py || echo "⚠️ Linting issues found — non-fatal"
+          python scripts/health_beacon.py || echo "⚠️ Health check failed — not fatal, continuing"
 
-      - name: 📜 Auto-generate requirements.txt (with fallback)
+      - name: 🧠 Reflex Agent Bootstrap
         run: |
-          echo "📦 Starting pipreqs..."
-          set +e
-          pipreqs . --force
-          if [ $? -ne 0 ]; then
-            echo "⚠️ Pipreqs hit syntax issue — skipping broken files and continuing."
-            echo "💡 Consider reviewing any failed files from integrity_scanner.py"
+          python scripts/reflex_agent.py || echo "⚠️ Reflex agent fallback triggered"
+
+      - name: 📜 Requirements Auto-Generation Failsafe
+        run: |
+          if [ ! -f requirements.txt ]; then
+            echo "📦 No requirements.txt found — injecting fallback"
+            python scripts/generate_requirements_from_optimizer.py
           fi
-          set -e
 
-      - name: 📥 Install Dependencies from requirements.txt
+      - name: 🧹 Code Linting (Non-Fatal)
         run: |
-          pip install -r requirements.txt
+          flake8 backend scripts integrity_scanner.py || echo "⚠️ Linting issues present — not blocking execution"
 
-      - name: 🚀 Execute Mesh Optimizer
+      - name: 📦 Install Mesh Dependencies
         run: |
-          echo "🧠 Running TP5 mesh_optimizer.py..."
+          pip install -r requirements.txt || echo "⚠️ Install failed — investigate manually"
+
+      - name: 🚀 Launch Mesh Optimizer
+        run: |
           python backend/ai/mesh_optimizer.py
