@@ -25,5 +25,8 @@ jobs:
       - name: Verify and Patch Module Location
         run: python scripts/verify_module_location.py
 
+        env:
+         PYTHONPATH: "${{ github.workspace }}"
+
       - name: Run mesh_optimizer
         run: python backend/ai/mesh_optimizer.py
