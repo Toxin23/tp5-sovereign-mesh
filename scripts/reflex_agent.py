@@ -1,10 +1,13 @@
-import json, subprocess
-from health_beacon import check_health
-from generate_requirements_from_optimizer import extract_imports
+import json, subprocess, os
+from scripts.health_beacon import check_health
+from scripts.generate_requirements_from_optimizer import extract_imports
 
+SOURCE = "backend/ai/mesh_optimizer.py"
+TARGET = "requirements.txt"
 LAYERS = [
-    "backend/ai/mesh_optimizer.py",
+    SOURCE,
     "scripts/generate_requirements_from_optimizer.py",
+    "scripts/health_beacon.py",
     "integrity_scanner.py"
 ]
 
@@ -19,14 +22,21 @@ def record_telemetry(verdicts):
         json.dump(verdicts, f, indent=2)
 
 def initiate_override():
-    print("🧠 Triggering override fallback...")
-    subprocess.run(["python", "scripts/generate_requirements_from_optimizer.py"])
+    print("🔁 Regenerating requirements.txt...")
+    packages = extract_imports(SOURCE)
+    safe_packages = [p for p in packages if not p.startswith("frontend")]
+    with open(TARGET, "w") as f:
+        for pkg in safe_packages:
+            f.write(f"{pkg}\n")
 
 if __name__ == "__main__":
     verdicts = evaluate_layers()
     record_telemetry(verdicts)
 
-    if any("❌" in status for status in verdicts.values()):
+    missing_req = not os.path.exists(TARGET)
+    unsafe_req = os.path.exists(TARGET) and "frontend" in open(TARGET).read()
+
+    if missing_req or unsafe_req or any("❌" in status for status in verdicts.values()):
         initiate_override()
     else:
-        print("✅ All layers mesh-ready. Proceeding.")
+        print("✅ Mesh layers verified. Optimizer is clear to launch.")
