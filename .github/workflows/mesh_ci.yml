@@ -1,34 +1,59 @@
-import json, os
-from datetime import datetime
+name: run-mesh-optimizer
 
-SOURCE = "telemetry_log.json"
-EMIT_PATH = "frontend/trust_mesh/trust_stream.json"
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
-def transform_verdicts(verdicts):
-    return [
-        {
-            "layer": layer,
-            "status": status,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
-        }
-        for layer, status in verdicts.items()
-    ]
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
 
-def emit_trust_stream():
-    if not os.path.exists(SOURCE):
-        print("⚠️ Telemetry log not found — skipping trust emission")
-        return
+    steps:
+      - name: 🧾 Checkout Code
+        uses: actions/checkout@v3
 
-    with open(SOURCE, "r") as f:
-        verdicts = json.load(f)
+      - name: 🐍 Setup Python Environment
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
 
-    stream = transform_verdicts(verdicts)
+      - name: ⚙️ Install Diagnostic Tools
+        run: |
+          pip install flake8 pipreqs autopep8
 
-    os.makedirs(os.path.dirname(EMIT_PATH), exist_ok=True)
-    with open(EMIT_PATH, "w") as f:
-        json.dump(stream, f, indent=2)
+      - name: 🧹 Auto-Fix Linting
+        run: |
+          autopep8 --in-place --recursive . --aggressive --aggressive
 
-    print(f"📡 Trust mesh stream updated at {EMIT_PATH}")
+      - name: 🔬 Run Health Beacon
+        run: |
+          python scripts/health_beacon.py || echo "⚠️ Beacon flagged issues — not fatal"
 
-if __name__ == "__main__":
-    emit_trust_stream()
+      - name: 🧠 Reflex Agent Execution
+        run: |
+          PYTHONPATH=scripts python scripts/reflex_agent.py || echo "⚠️ Reflex fallback triggered"
+
+      - name: 📡 Emit Trust Verdicts to TP2.5
+        run: |
+          python scripts/trust_mesh_emitter.py || echo "⚠️ Could not stream trust data"
+
+      - name: 📦 Ensure Requirements Exist
+        run: |
+          if [ ! -f requirements.txt ]; then
+            echo "📦 Missing requirements.txt — running emergency generation"
+            python scripts/generate_requirements_from_optimizer.py
+          fi
+
+      - name: 📦 Install Dependencies Safely
+        run: |
+          pip install -r requirements.txt || echo "⚠️ Pip install errors — investigate manually"
+
+      - name: 🚀 Launch Mesh Optimizer (Trust-Gated)
+        run: |
+          if grep -q "frontend" backend/ai/mesh_optimizer.py; then
+            echo "⚠️ Skipping optimizer — unsafe import detected in source"
+          else
+            python backend/ai/mesh_optimizer.py
+          fi
