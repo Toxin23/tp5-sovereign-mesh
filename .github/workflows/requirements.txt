@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+loguru
+matplotlib
+pydantic
+aiohttp
+fastapi
+uvicorn
+jinja2
+protobuf
+tqdm
+networkx
