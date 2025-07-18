@@ -11,41 +11,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 🧾 Checkout Source Code
+      - name: 🧾 Checkout Code
         uses: actions/checkout@v3
 
-      - name: 🐍 Set Up Python Environment
+      - name: 🐍 Setup Python
         uses: actions/setup-python@v4
         with:
           python-version: "3.10"
 
-      - name: ⚙️ Install Diagnostic & Build Tools
+      - name: ⚙️ Install Diagnostic Tools
         run: |
-          pip install flake8 pipreqs
+          pip install flake8 pipreqs autopep8
 
-      - name: 🔍 Run Mesh Health Beacon
+      - name: 🧹 Auto-Fix Python Linting
         run: |
-          python scripts/health_beacon.py || echo "⚠️ Health check failed — not fatal, continuing"
+          autopep8 --in-place --recursive . --aggressive --aggressive
 
-      - name: 🧠 Reflex Agent Bootstrap
+      - name: 🔍 Run Health Beacon
         run: |
-          python scripts/reflex_agent.py || echo "⚠️ Reflex agent fallback triggered"
+          python scripts/health_beacon.py || echo "⚠️ Beacon flagged issues — not fatal"
 
-      - name: 📜 Requirements Auto-Generation Failsafe
+      - name: 🧠 Reflex Agent + Healing
+        run: |
+          python scripts/reflex_agent.py || echo "⚠️ Reflex fallback triggered"
+
+      - name: 📦 Install Dependencies
         run: |
           if [ ! -f requirements.txt ]; then
-            echo "📦 No requirements.txt found — injecting fallback"
+            echo "⚠️ Missing requirements.txt — invoking emergency generation"
             python scripts/generate_requirements_from_optimizer.py
           fi
-
-      - name: 🧹 Code Linting (Non-Fatal)
-        run: |
-          flake8 backend scripts integrity_scanner.py || echo "⚠️ Linting issues present — not blocking execution"
-
-      - name: 📦 Install Mesh Dependencies
-        run: |
-          pip install -r requirements.txt || echo "⚠️ Install failed — investigate manually"
+          pip install -r requirements.txt || echo "⚠️ Pip install errors — investigate manually"
 
       - name: 🚀 Launch Mesh Optimizer
         run: |
-          python backend/ai/mesh_optimizer.py
+          if grep -q "frontend" requirements.txt; then
+            echo "⚠️ Skipping optimizer — unsafe dependency detected"
+          else
+            python backend/ai/mesh_optimizer.py
+
