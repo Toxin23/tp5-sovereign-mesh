@@ -1,7 +1,7 @@
 import ast, os
 
 SOURCE = "backend/ai/mesh_optimizer.py"
-TARGET = "requirements.txt"
+EXCLUDED = {"frontend", "tp5", "orb"}
 
 def extract_imports(path):
     with open(path, "r") as f:
@@ -15,11 +15,12 @@ def extract_imports(path):
             imports.add(node.module)
     return sorted(imports)
 
-if not os.path.exists(TARGET):
+if not os.path.exists("requirements.txt"):
     print("🛠️ No requirements.txt found — generating from mesh_optimizer.py")
     packages = extract_imports(SOURCE)
-    with open(TARGET, "w") as f:
-        for pkg in packages:
+    safe_packages = [p for p in packages if p.split('.')[0] not in EXCLUDED]
+    with open("requirements.txt", "w") as f:
+        for pkg in safe_packages:
             f.write(f"{pkg}\n")
 else:
     print("✅ requirements.txt already exists — skipping generation")
