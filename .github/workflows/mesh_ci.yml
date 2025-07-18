@@ -49,4 +49,5 @@ jobs:
             echo "⚠️ Skipping optimizer — unsafe dependency detected"
           else
             python backend/ai/mesh_optimizer.py
+          fi
 
