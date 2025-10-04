@@ -78,16 +78,59 @@ Triggers override logic and logs arbitration verdicts
 
 Penalizes trust tokens for suspicious behavior
 
+🛡️ AI-Aware Antivirus & Firewall Layer
+AI-Driven Threat Detection
+
+ML-based scanning of containerized programs and system files
+
+Flags behavioral anomalies, obfuscated logic, and crypto mining attempts
+
+Integrates with telemetry stack for biometric-linked threat correlation
+
+Adaptive Firewall Intelligence
+
+Monitors inbound/outbound traffic with dynamic rule enforcement
+
+Blocks unauthorized IPs, ports, or protocols based on trust score
+
+Override logic triggers on suspicious traffic patterns
+
+🕵️ Intrusion Tracing & Autonomous Response
+Intrusion Tracking Engine
+
+Logs origin IP, access method, and affected modules
+
+Auto-traces lateral movement across mesh nodes
+
+Adjusts persona drift score and trust tokens based on footprint
+
+Incident Report Generator
+
+Captures full event timeline: source, actions taken, tracking paths
+
+Logs successful and failed tracing attempts
+
+Stores metadata (IP, MAC, PID, file access logs) in /reports/incident_<timestamp>.md
+
+Autonomous Response Engine
+
+Quarantines containers
+
+Rotates vault keys
+
+Blocks IPs or ports
+
+Initiates reintegration protocols
+
+Sends alert to arbitration pool for trust verdict
+
 🧪 Modular Expansion
-sandbox_runner.py: Launches containerized programs with telemetry hooks
-
-port_monitor.py: Background listener for port activity and anomaly detection
-
-trust_verdict_logger.py: Centralized logging of arbitration outcomes and trust penalties
-
-🧠 Ethical Autonomy Layer
-Arbitration pool enhanced with behavioral scoring
-
-Override logic tied to persona drift and biometric anomalies
-
-Reintegration protocols require consensus approval
+Module	Purpose
+sandbox_runner.py	Launches containerized programs with telemetry hooks
+port_monitor.py	Background listener for port activity and anomaly detection
+threat_scanner.py	ML-based antivirus scanning of unknown programs
+firewall_guard.py	Adaptive traffic control and override triggers
+intrusion_tracker.py	Logs and traces unauthorized access
+incident_reporter.py	Generates detailed incident reports
+response_engine.py	Executes autonomous recovery and quarantine actions
+trust_verdict_logger.py	Centralized logging of arbitration outcomes and trust penalties
