@@ -134,3 +134,25 @@ intrusion_tracker.py	Logs and traces unauthorized access
 incident_reporter.py	Generates detailed incident reports
 response_engine.py	Executes autonomous recovery and quarantine actions
 trust_verdict_logger.py	Centralized logging of arbitration outcomes and trust penalties
+
+## 🔮 Future Enhancements
+
+The following upgrades are proposed to strengthen TP5’s core architecture and expand its autonomous capabilities:
+
+### 🔐 Vault Logic
+- Integrate biometric entropy sources (e.g. fingerprint hash variation) to seed vault keys
+- Trigger key rotation based on anomaly detection (e.g. signal drift, override spikes)
+- Support hardware-backed modules (TPM/HSM) for secure vault key storage
+- Implement hash-linked audit trails for forensic integrity
+
+### ⚖️ MECP Consensus Engine
+- Introduce weighted trust scoring based on biometric consistency and override history
+- Enable dynamic quorum thresholds based on risk level and urgency
+- Integrate zero-knowledge proofs for identity validation without exposing biometric data
+- Add rollback logic for disputed verdicts with multi-party arbitration
+
+### 📡 Signal Tracing
+- Support multi-modal biometric fusion (fingerprint, voice, facial telemetry)
+- Apply time-based signal decay to reduce override authority of stale inputs
+- Enforce geo-fencing logic for override validity within approved zones
+- Deploy AI anomaly detection to flag spoofed or synthetic biometric attempts
