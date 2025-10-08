@@ -293,6 +293,47 @@ These fixes will ensure TP5 evolves from a **reactive biometric mesh** into a **
 - New module: `freeze_screen.py` (cross‑platform screen lock/overlay).
 - Hooks into: `response_engine.py` (trigger), `trust_verdict_logger.py` (log), `incident_reporter.py` (report), `override_logic/recovery_protocol.py` (reintegration).
 - Configurable in `config/trust_config.json` (token thresholds, freeze mode, retention).
+- 
+### 🌐 Threat Intelligence Feeds (Future Addition)
+
+**Objective:** Extend TP5 beyond local detection by ingesting and applying global threat intelligence (IoCs) to firewall, scanner, and response modules. This ensures TP5 nodes are not only reactive but also proactively updated against emerging threats.
+
+#### 🔌 Module: `threat_feeds/`
+- **Feed Ingestion**
+  - Pulls from curated open/community feeds (e.g., AbuseIPDB, AlienVault OTX, Spamhaus, DHS AIS).
+  - Supports JSON, CSV, and STIX/TAXII formats.
+- **Normalization**
+  - Converts feeds into a standard Indicator of Compromise (IoC) format: IPs, domains, file hashes.
+- **Distribution**
+  - Pushes IoCs into:
+    - `firewall_guard.py` → auto-block malicious IPs/ports.
+    - `threat_scanner.py` → flag known malware hashes.
+    - `response_engine.py` → trigger pre-emptive playbooks.
+- **Audit Logging**
+  - Every feed update logged in `trust_verdict_logger.py`.
+  - Incident reports note whether an IoC came from a feed or local detection.
+
+#### 📌 Example Workflow
+1. Feed update pulls new malicious IP: `203.0.113.45`.
+2. `threat_feeds` normalizes and pushes it to `firewall_guard`.
+3. Firewall auto-blocks inbound/outbound traffic to that IP.
+4. If a local node already communicated with it, `intrusion_tracker.py` logs the event and penalizes trust tokens.
+5. `incident_reporter.py` generates a report linking the IoC to the feed source.
+
+#### ✅ Benefits
+- **Proactive Defense:** TP5 learns from global threat intelligence, not just local anomalies.
+- **Network Effect:** Every TP5 deployment strengthens the others.
+- **Compliance:** Enterprises value documented threat intel integration in RFPs.
+
+#### 📂 Integration Points
+- `security/threat_feeds/` → ingestion + normalization.
+- `security/firewall_guard/` → dynamic blocking.
+- `security/threat_scanner/` → malware hash detection.
+- `response/response_engine.py` → pre-emptive playbooks.
+- `response/trust_verdict_logger.py` → audit trail.
+- `response/incident_reporter.py` → forensic linkage.
+
+
 
 
 
