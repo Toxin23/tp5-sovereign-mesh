@@ -252,4 +252,47 @@ The following areas have been identified for improvement to strengthen TP5 Sover
 
 These fixes will ensure TP5 evolves from a **reactive biometric mesh** into a **proactive, adaptive, and compliance‑ready trust infrastructure**.
 
+### 🛑 Severe Penalty & Device Freeze (Future Addition)
+
+**Objective:** Strengthen TP5’s auto‑response by linking severe trust/token penalties to visible device containment and forensic auditing.
+
+#### 🔐 Trigger Conditions
+- Trust score drops below **Critical thresholds** (e.g. <30).
+- OR user loses **≥40 trust tokens** in a single incident (severe penalty).
+- OR repeated forbidden access attempts within a short time window.
+
+#### ⚡ Actions
+- **Freeze Screen / Dummy Mode**
+  - Lock the active window and suspend user input/output.
+  - Display a freeze overlay until reintegration is approved.
+  - Prevents further malicious actions while preserving forensic state.
+
+- **Audit Capture**
+  - Snapshot metadata of the active window (title, PID, timestamp).
+  - Log event in `trust_verdict_logger.py`.
+  - Generate incident report in `/reports/incident_*.md`.
+
+- **Isolation**
+  - Node isolated from arbitration pools and vault access.
+  - Network traffic blocked until reintegration.
+
+#### 🧩 Reintegration Flow
+1. **Admin Alert:** Arbitration pool notified of freeze event.
+2. **Incident Review:** Admin examines snapshot + trust penalty reason.
+3. **Recovery Protocol:** User must pass multi‑factor biometric re‑auth.
+4. **Consensus Approval:** Reintegration requires admin + quorum approval.
+5. **Trust Restoration:** Partial trust tokens restored; node re‑enters mesh.
+
+#### ✅ Benefits
+- **Security:** Stops intruders immediately after severe breach.
+- **Auditability:** Every freeze event produces a forensic trail.
+- **Transparency:** Honest users see a clear signal when flagged.
+- **Control:** Reintegration requires both biometric proof and admin oversight.
+
+#### 📌 Implementation Notes
+- New module: `freeze_screen.py` (cross‑platform screen lock/overlay).
+- Hooks into: `response_engine.py` (trigger), `trust_verdict_logger.py` (log), `incident_reporter.py` (report), `override_logic/recovery_protocol.py` (reintegration).
+- Configurable in `config/trust_config.json` (token thresholds, freeze mode, retention).
+
+
 
